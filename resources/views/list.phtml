@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Media;
+use Fisharebest\Webtrees\Timestamp;
+use Fisharebest\Webtrees\Tree;
+use Illuminate\Support\Collection;
+
+/**
+ * @var Collection<int,object{subject:string,body:string,updated:Timestamp,news_id:int|string,media:?Media}> $articles
+ * @var int    $block_id
+ * @var string $css
+ * @var int    $limit
+ * @var string $module
+ * @var Tree   $tree
+ */
+
+?>
+<?php if ($css !== '') : ?>
+    <style><?= $css ?></style>
+<?php endif ?>
+<div class="na-news">
+    <?php if ($articles->isEmpty()) : ?>
+        <p><?= I18N::translate('No news articles have been submitted.') ?></p>
+    <?php endif ?>
+
+    <?php foreach ($articles as $n => $article) : ?>
+        <?php if ($n === $limit && count($articles) > $limit) : ?>
+            <p>
+                <button class="btn btn-sm btn-secondary" data-bs-toggle="collapse" data-bs-target="#more-news-articles-<?= e($block_id) ?>" role="button" aria-expanded="false" aria-controls="more-news-articles-<?= e($block_id) ?>">
+                    <?= view('icons/add') ?>
+                    <?= I18N::translate('show more') ?>
+                </button>
+            </p>
+            <div class="collapse" id="more-news-articles-<?= e($block_id) ?>">
+        <?php endif ?>
+
+        <?php
+        $media = $article->media;
+        $photo = $media instanceof Media
+            ? $media->displayImage(132, 176, 'contain', ['alt' => strip_tags($media->fullName()), 'loading' => 'lazy'])
+            : '';
+        ?>
+
+        <article class="na-news-item">
+            <h3 class="na-news-title" dir="auto"><?= $article->subject ?></h3>
+            <div class="na-news-date"><?= view('components/datetime', ['timestamp' => $article->updated]) ?></div>
+
+            <?php if ($photo !== '') : ?>
+                <div class="na-news-with-photo">
+                    <div class="na-news-photo"><?= $photo ?></div>
+                    <div class="na-news-body" dir="auto"><?= $article->body ?></div>
+                </div>
+            <?php else : ?>
+                <div class="na-news-body" dir="auto"><?= $article->body ?></div>
+            <?php endif ?>
+
+            <?php if (Auth::isManager($tree)) : ?>
+                <form class="na-news-actions text-end" method="post" action="<?= e(route('module', ['module' => $module, 'action' => 'DeleteNews', 'news_id' => $article->news_id, 'tree' => $tree->name()])) ?>">
+                    <a class="btn btn-link" href="<?= e(route('module', ['module' => $module, 'action' => 'EditNews', 'news_id' => $article->news_id, 'tree' => $tree->name()])) ?>">
+                        <?= view('icons/edit') ?><?= I18N::translate('Edit') ?>
+                    </a>
+                    |
+                    <button class="btn btn-link" type="submit" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($article->subject)) ?>">
+                        <?= view('icons/delete') ?><?= I18N::translate('Delete') ?>
+                    </button>
+                    <?= csrf_field() ?>
+                </form>
+            <?php endif ?>
+        </article>
+    <?php endforeach ?>
+
+    <?php if (count($articles) > $limit) : ?>
+            </div>
+    <?php endif ?>
+
+    <?php if (Auth::isManager($tree)) : ?>
+        <p>
+            <a class="btn btn-link" href="<?= e(route('module', ['module' => $module, 'action' => 'EditNews', 'tree' => $tree->name()])) ?>">
+                <?= view('icons/add') ?><?= I18N::translate('Add a news article') ?>
+            </a>
+        </p>
+    <?php endif ?>
+</div>

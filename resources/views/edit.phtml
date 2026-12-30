@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\RequestHandlers\TreePage;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Media;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var string     $body
+ * @var Media|null $media
+ * @var string     $module
+ * @var int        $news_id
+ * @var string     $subject
+ * @var string     $title
+ * @var Tree       $tree
+ * @var string     $updated
+ */
+
+?>
+<h2><?= e($title) ?></h2>
+
+<form method="post">
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="subject"><?= I18N::translate('Title') ?></label>
+        <div class="col-sm-9">
+            <input class="form-control" type="text" id="subject" name="subject" dir="auto" autofocus value="<?= e($subject) ?>">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="body"><?= I18N::translate('Content') ?></label>
+        <div class="col-sm-9">
+            <textarea id="body" name="body" class="html-edit form-control" rows="10" dir="auto"><?= e($body) ?></textarea>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="media_xref"><?= I18N::translate('Picture') ?></label>
+        <div class="col-sm-9">
+            <?= view('components/select-media', [
+                'id'    => 'media_xref',
+                'name'  => 'media_xref',
+                'media' => $media,
+                'tree'  => $tree,
+            ]) ?>
+            <div class="form-text"><?= I18N::translate('Choose a media object from this tree. Leave empty for no picture. Private media stay hidden from visitors who may not see them.') ?></div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="timestamp"><?= I18N::translate('Timestamp') ?></label>
+        <div class="col-sm-9">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="use-current-timestamp" value="0" id="update-timestamp-no" checked="checked">
+                <input class="form-control mt-1" type="datetime-local" id="timestamp" name="timestamp" value="<?= e($updated) ?>" step="1">
+            </div>
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="radio" name="use-current-timestamp" value="1" id="update-timestamp-yes">
+                <label class="form-check-label" for="update-timestamp-yes">
+                    <?= I18N::translate('Use current timestamp') ?>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-sm-3"></div>
+        <div class="col-sm-9">
+            <button class="btn btn-primary" type="submit"><?= I18N::translate('save') ?></button>
+            <a class="btn btn-secondary" href="<?= e(route(TreePage::class, ['tree' => $tree->name()])) ?>">
+                <?= I18N::translate('cancel') ?>
+            </a>
+        </div>
+    </div>
+
+    <?= csrf_field() ?>
+</form>

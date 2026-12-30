@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var int    $limit
+ * @var string $title
+ */
+
+?>
+<div class="row mb-3">
+    <label class="col-sm-3 col-form-label" for="title"><?= I18N::translate('Title') ?></label>
+    <div class="col-sm-9">
+        <input class="form-control" type="text" id="title" name="title" value="<?= e($title) ?>">
+        <div class="form-text"><?= I18N::translate('If empty, the block title is “News”.') ?></div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <label class="col-sm-3 col-form-label" for="limit"><?= I18N::translate('Number of articles') ?></label>
+    <div class="col-sm-9">
+        <input class="form-control" type="number" id="limit" name="limit" min="1" max="50" value="<?= e((string) $limit) ?>">
+        <div class="form-text"><?= I18N::translate('Further articles stay hidden until “show more”.') ?></div>
+    </div>
+</div>
