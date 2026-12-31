@@ -108,6 +108,8 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
             'If empty, the block title is “News”.' => 'Leer: Als Titel erscheint „Neuigkeiten“.',
             'Number of articles' => 'Anzahl der Beiträge',
             'Further articles stay hidden until “show more”.' => 'Weitere Beiträge bleiben hinter „mehr anzeigen“ verborgen.',
+            'Languages' => 'Sprachen',
+            'If no language is selected, the article is shown in all languages.' => 'Ist keine Sprache gewählt, erscheint der Beitrag in allen Sprachen.',
         ];
     }
 
@@ -194,14 +196,15 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $media = $row !== null && $row->media instanceof Media ? $row->media : null;
 
         return $this->viewResponse($this->name() . '::edit', [
-            'body'    => $row->body ?? '',
-            'media'   => $media,
-            'module'  => $this->name(),
-            'news_id' => $news_id,
-            'subject' => $row->subject ?? '',
-            'title'   => $this->title(),
-            'tree'    => $tree,
-            'updated' => NewsArticles::stampForForm($row),
+            'body'      => $row->body ?? '',
+            'languages' => $row->languages ?? [],
+            'media'     => $media,
+            'module'    => $this->name(),
+            'news_id'   => $news_id,
+            'subject'   => $row->subject ?? '',
+            'title'     => $this->title(),
+            'tree'      => $tree,
+            'updated'   => NewsArticles::stampForForm($row),
         ]);
     }
 
@@ -220,6 +223,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $media_xref   = Validator::parsedBody($request)->string('media_xref');
         $use_current  = Validator::parsedBody($request)->boolean('use-current-timestamp', false);
         $timestamp    = Validator::parsedBody($request)->string('timestamp');
+        $languages    = NewsArticles::joinLanguages(Validator::parsedBody($request)->list('languages'));
 
         if ($news_id !== 0 && NewsArticles::find($tree, $news_id) === null) {
             throw new HttpNotFoundException(I18N::translate('%s does not exist.', 'news_id:' . $news_id));
@@ -232,6 +236,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
             $body,
             NewsArticles::stampFromForm($timestamp, $use_current),
             $media_xref,
+            $languages,
         );
 
         return redirect(route(TreePage::class, ['tree' => $tree->name()]));
