@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An article can be limited to some languages; the block shows only the articles for the language of the page.
+
 ## 1.0.0 — 2026-12-30
 
 - First release.

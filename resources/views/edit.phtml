@@ -8,8 +8,9 @@ use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Tree;
 
 /**
- * @var string     $body
- * @var Media|null $media
+ * @var string        $body
+ * @var array<string> $languages
+ * @var Media|null    $media
  * @var string     $module
  * @var int        $news_id
  * @var string     $subject
@@ -46,6 +47,14 @@ use Fisharebest\Webtrees\Tree;
                 'tree'  => $tree,
             ]) ?>
             <div class="form-text"><?= I18N::translate('Choose a media object from this tree. Leave empty for no picture. Private media stay hidden from visitors who may not see them.') ?></div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-sm-3 col-form-label"><?= I18N::translate('Languages') ?></div>
+        <div class="col-sm-9">
+            <?= view('edit/language-checkboxes', ['languages' => $languages]) ?>
+            <div class="form-text"><?= I18N::translate('If no language is selected, the article is shown in all languages.') ?></div>
         </div>
     </div>
 

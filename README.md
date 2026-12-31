@@ -25,7 +25,9 @@ The first visit after enabling the module creates the side table for the optiona
 
 Managers edit articles from the block: title, content, timestamp, and an optional media object from the same tree. Leave the picture empty for a text-only article. Private media stay hidden from visitors who may not see them.
 
-The built-in news editor still works, but it cannot set the picture. Prefer this module’s editor once the block is active.
+An article can be limited to some languages – for a site in several languages, write one article per language. The block then shows only the articles for the language of the page. Without a choice, an article is shown in all languages.
+
+The built-in news editor still works, but it cannot set the picture or the languages. Prefer this module’s editor once the block is active.
 
 ## Block settings
 
